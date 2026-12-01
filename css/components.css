@@ -1,0 +1,146 @@
+/* ==========================================================
+   components.css: reusable pieces (buttons, cards, badges,
+   placeholders, scroll-reveal animation)
+   ========================================================== */
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 22px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease),
+              background 0.2s, border-color 0.2s, color 0.2s;
+}
+.btn:hover { transform: translateY(-2px); }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--cyan), var(--blue));
+  color: var(--bg-900);
+  box-shadow: 0 0 22px rgba(0, 229, 255, 0.3);
+}
+.btn-primary:hover { color: var(--bg-900); box-shadow: 0 0 32px rgba(0, 229, 255, 0.5); }
+
+.btn-secondary {
+  background: var(--cyan-soft);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+.btn-secondary:hover { background: rgba(0, 229, 255, 0.2); color: #7df3ff; }
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text);
+}
+.btn-ghost:hover { border-color: var(--blue); color: var(--text); background: rgba(47, 107, 255, 0.12); }
+
+/* ---------- Badges ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 6px 14px;
+  background: var(--cyan-soft);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  border-radius: 999px;
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+.badge-dot {
+  width: 8px; height: 8px;
+  background: var(--cyan);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--cyan);
+  animation: pulse 2s ease-in-out infinite;
+}
+.badge-soft {
+  margin: 8px 0 0;
+  padding: 3px 10px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  background: rgba(159, 179, 200, 0.1);
+  border-color: var(--border);
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+
+/* ---------- Gradient headline text ---------- */
+.gradient-text {
+  display: block;
+  background: linear-gradient(90deg, var(--cyan), var(--blue));
+  -webkit-background-clip: text;
+          background-clip: text;
+  -webkit-text-fill-color: transparent;
+          color: transparent;
+}
+
+/* ---------- Cards ---------- */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: transform 0.25s var(--ease), border-color 0.25s, box-shadow 0.25s;
+}
+.card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0, 229, 255, 0.5);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 24px rgba(0, 229, 255, 0.1);
+}
+.card p { color: var(--muted); flex-grow: 1; }
+
+.card-index {
+  margin-bottom: 14px;
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.card-link {
+  margin-top: 8px;
+  font-weight: 600;
+}
+.card-link span { display: inline-block; transition: transform 0.2s var(--ease); }
+.card-link:hover span { transform: translateX(4px); }
+
+/* ---------- Placeholders (bright so you can find and replace them) ---------- */
+.placeholder {
+  color: var(--placeholder);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: rgba(255, 204, 77, 0.08);
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+
+/* ---------- Scroll reveal ----------
+   FAIL-SAFE: content is hidden ONLY when the "reveal-ready" class is
+   present on <html>. main.js adds that class only after it has confirmed
+   IntersectionObserver works. If JavaScript is off, broken, or the
+   browser is old, the class is never added and everything stays visible. */
+.reveal-ready .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+}
+.reveal-ready .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
