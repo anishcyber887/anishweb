@@ -1,0 +1,65 @@
+/* ==========================================================
+   responsive.css: tablet and mobile adjustments.
+   Must be loaded LAST so it can override the other files.
+   Desktop is the default; rules below apply to smaller screens.
+   ========================================================== */
+
+/* ---------- Tablet and below ---------- */
+@media (max-width: 900px) {
+  .hero { padding: 48px 0 40px; }
+
+  .hero-inner {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .hero-visual { order: -1; }          /* photo appears above the text */
+  .photo-frame { max-width: 260px; }
+
+  .footer-inner { grid-template-columns: 1fr 1fr; }
+  .footer-brand { grid-column: 1 / -1; }
+
+  /* Mobile menu: only collapses when JavaScript is running (.js),
+     so the menu is never hidden if scripts fail to load. */
+  .nav-toggle { display: inline-flex; }
+
+  .js .site-nav {
+    position: absolute;
+    top: var(--header-h);
+    left: 0; right: 0;
+    display: none;
+    padding: 12px 20px 20px;
+    background: rgba(5, 10, 20, 0.97);
+    border-bottom: 1px solid var(--border);
+  }
+  .js .site-nav.is-open { display: block; }
+
+  .nav-list { flex-direction: column; align-items: stretch; gap: 2px; }
+  .nav-list a { padding: 14px; font-size: 1.05rem; }
+
+  /* Without JavaScript, let the nav wrap under the logo
+     and hide the useless menu button */
+  html:not(.js) .nav-toggle { display: none; }
+  html:not(.js) .header-inner { flex-wrap: wrap; padding-block: 10px; }
+  html:not(.js) .nav-list { flex-direction: row; flex-wrap: wrap; }
+  html:not(.js) .nav-list a { padding: 8px 12px; font-size: 0.95rem; }
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 640px) {
+  .container { padding-inline: 16px; }
+
+  .section { padding: 44px 0; }
+
+  .card-grid { grid-template-columns: 1fr; }
+  .card { padding: 22px; }
+
+  .hero-actions { flex-direction: column; }
+  .hero-actions .btn { width: 100%; }
+
+  .footer-inner { grid-template-columns: 1fr; }
+}
+
+/* ---------- Large screens ---------- */
+@media (min-width: 1400px) {
+  :root { --container: 1240px; }
+}
