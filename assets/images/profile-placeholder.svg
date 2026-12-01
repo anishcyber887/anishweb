@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-label="Profile photo placeholder">
+  <rect width="400" height="400" fill="#0a1224"/>
+  <g stroke="#00e5ff" stroke-opacity="0.08">
+    <path d="M0 50H400M0 100H400M0 150H400M0 200H400M0 250H400M0 300H400M0 350H400"/>
+    <path d="M50 0V400M100 0V400M150 0V400M200 0V400M250 0V400M300 0V400M350 0V400"/>
+  </g>
+  <circle cx="200" cy="155" r="62" fill="none" stroke="#00e5ff" stroke-width="3"/>
+  <path d="M85 340c0-62 51-100 115-100s115 38 115 100" fill="none" stroke="#2f6bff" stroke-width="3"/>
+  <text x="200" y="372" text-anchor="middle" font-family="monospace" font-size="15" fill="#ffcc4d">[PLACEHOLDER: YOUR PHOTO]</text>
+</svg>
