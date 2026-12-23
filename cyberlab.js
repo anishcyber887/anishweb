@@ -16,10 +16,10 @@ function card(href,symbol,title,desc,tag=''){
   return '<a class="card" href="'+esc(href)+'" '+(external?'target="_blank" rel="noopener noreferrer"':'')+'><div class="top">'+icon(symbol)+icon('out')+'</div><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p>'+(tag?'<small>'+esc(tag)+'</small>':'')+'</a>';
 }
 $('#features').innerHTML=[
- ['#about','user','About Me','My background and what I’m learning.'],
- ['#projects','folder','Projects','Explore the projects behind CyberLab.'],
- ['#tools','tools-icon','Cyber Tools','Try the interactive browser tools.'],
- ['#learning','book','Learning & Research','Read my notes and try an experiment.']
+ ['#about','user','About Me','Get to know me.'],
+ ['#projects','folder','Projects','See what I’ve built.'],
+ ['#tools','tools-icon','Cyber Tools','Try the browser toolkit.'],
+ ['#learning','book','Learning','Explore my lab notes.']
 ].map(x=>card(...x)).join('');
 const itemURL=i=>i.link|| (i.kind==='tool'?'#tools/'+i.id:api+'?file='+i.id);
 function cards(kind){
@@ -33,7 +33,7 @@ function render(){
   $('#myItems').innerHTML=items.map(i=>'<div class="row"><div><a href="'+esc(itemURL(i))+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+'</a><small>'+esc(i.kind)+'</small></div><button data-remove="'+esc(i.id)+'">Remove</button></div>').join('')||'<p>No uploaded items yet.</p>';
   $('#account').title=admin?'Manage content':'Admin login';
   $('#account').setAttribute('aria-label',$('#account').title);
-  $('#account').innerHTML=icon(admin?'user':'lock');
+  $('#account').innerHTML=icon(admin?'user':'lock')+'<span>'+(admin?'Manage':'Login')+'</span>';
   $('#adminTitle').textContent=admin?'Manage content':'Admin login';
   $('#login').hidden=admin||!ready;
   $('#desk').hidden=!admin;

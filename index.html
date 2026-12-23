@@ -3,18 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#050a14">
+<meta name="theme-color" content="#ffffff">
 <title>Anish CyberLab | Cybersecurity Portfolio</title>
 <meta name="description" content="Anish’s cybersecurity portfolio, browser tools, programming projects and learning notes.">
 <meta property="og:title" content="Anish CyberLab">
 <meta property="og:description" content="Exploring Cybersecurity. Building a Safer Digital World.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23091528'/%3E%3Cpath d='M9 11l9 9-9 9m11 0h11' stroke='%2300e5ff' stroke-width='3' fill='none'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="cyberlab.css">
-<script defer src="cyberlab.js"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23304bc4'/%3E%3Cpath d='M9 11l9 9-9 9m11 0h11' stroke='%23ffffff' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="cyberlab.css?v=2">
+<script defer src="cyberlab.js?v=2"></script>
 <script defer src="globe.js"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20.7 14A9 9 0 1 1 10 3.3 7.5 7.5 0 0 0 20.7 14Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
 <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
 <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></symbol>
@@ -32,46 +35,53 @@
 </svg>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap bar">
-<a class="brand" href="#home"><b>&gt;_</b>Anish<span>CyberLab</span></a>
+<a class="brand" href="#home"><b>&gt;_</b>Anish <span>CyberLab</span></a>
 <nav id="nav" aria-label="Main">
 <a href="#home">Home</a><a href="#about">About</a><a href="#certificates">Certificates</a><a href="#projects">Projects</a><a href="#tools">Cyber Tools</a><a href="#learning">Learning</a><a href="#contact">Contact</a>
 </nav>
+<div class="controls">
+<button id="theme" type="button" class="square" aria-label="Switch to dark mode"><svg><use href="#moon"/></svg></button>
 <a class="square" href="#admin" id="account" aria-label="Admin login" title="Admin login"><svg><use href="#lock"/></svg></a>
 <button class="square" id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu"><svg><use href="#menu-icon"/></svg></button>
-</div></header>
+</div></div></header>
 <main id="main" tabindex="-1">
 <section id="home">
 <div class="hero">
 <div class="wrap split">
 <div class="intro">
-<div class="kicker"><i></i> Cybersecurity portfolio</div>
-<h1>Exploring<br>Cybersecurity.<br><span>Building a Safer<br>Digital World.</span></h1>
+<div class="kicker">Cybersecurity portfolio</div>
+<h1>Exploring<br>Cybersecurity.<br>Building a Safer<br><span>Digital World.</span></h1>
 <p>Hi, I’m Anish. I build small tools to explore how security works, from checking a file’s integrity to understanding what’s inside a URL.</p>
-<div class="actions"><a class="btn primary" href="#projects">View Projects <svg><use href="#arrow"/></svg></a><a class="btn" href="#tools"><svg><use href="#tools-icon"/></svg> Cyber Tools</a><a class="quiet" href="#contact">Contact <svg><use href="#out"/></svg></a></div>
+<div class="actions"><a class="btn primary" href="#projects">View Projects <svg><use href="#out"/></svg></a><a class="quiet" href="#tools">Cyber Tools <svg><use href="#arrow"/></svg></a></div>
 </div>
+<figure class="portrait">
+<img src="anish-illustration.webp" width="1254" height="1254" alt="Anime-style illustration of Anish working on a laptop" fetchpriority="high">
+</figure>
+</div></div>
+<div class="wrap feature"><h2 class="sr-only">Featured sections</h2><div class="grid four" id="features"></div></div>
+</section>
+<section class="wrap page" id="about" hidden>
+<div class="bio"><div><div class="kicker">About me</div><h1>Hi, I’m <span>Anish.</span></h1>
+<p class="lead">I’m a student exploring cybersecurity and programming. CyberLab is where I share my projects, the tools I use to learn and the questions behind them.</p>
+<a class="btn primary" href="#certificates">My certificates <svg><use href="#arrow"/></svg></a></div>
 <div class="art">
 <canvas id="world" width="1000" height="1000" role="img" aria-label="A rotating globe with illuminated network routes"></canvas>
 <button id="motion" class="square" aria-label="Pause globe" title="Pause globe"><svg><use href="#pause"/></svg></button>
 </div>
-</div></div>
-<div class="wrap feature"><div class="kicker">// Explore</div><h2>Featured Sections</h2><div class="grid four" id="features"></div></div>
-</section>
-<section class="wrap page" id="about" hidden>
-<div class="kicker">// About me</div><h1>Hi, I’m <span>Anish.</span></h1>
-<p class="lead">I’m a student exploring cybersecurity and programming. CyberLab is where I share my projects, the tools I use to learn and the questions behind them.</p>
+</div>
 <div class="grid"><article><h2>What I’m learning</h2><p>I’m studying data structures in C and exploring how browsers handle links, passwords and files.</p><a href="#learning">Read my notes →</a></article>
 <article><h2>What I’m building</h2><p>I turn questions into small experiments. Can I spot a misleading link? How can I tell if two files have the same contents?</p><a href="#projects">Explore my projects →</a></article></div>
 </section>
 <section class="wrap page" id="certificates" hidden>
-<div class="kicker">// Credentials</div><h1>Certificates</h1><p class="lead">Course completions, workshops and participation certificates.</p>
+<div class="kicker">Credentials</div><h1>Certificates</h1><p class="lead">Course completions, workshops and participation certificates.</p>
 <div id="certList" class="grid"></div>
 </section>
 <section class="wrap page" id="projects" hidden>
-<div class="kicker">// Portfolio</div><h1>Projects</h1><p class="lead">Experiments in web development and browser security.</p>
+<div class="kicker">Portfolio</div><h1>Projects</h1><p class="lead">Experiments in web development and browser security.</p>
 <div class="grid" id="projectList"></div>
 </section>
 <section class="wrap page" id="tools" hidden>
-<div class="kicker">// Toolkit</div><h1>Cyber Tools</h1>
+<div class="kicker">Toolkit</div><h1>Cyber Tools</h1>
 <p class="lead">The four built-in tools process your input on this device. Try them with sample data.</p>
 <div class="grid" id="toolList"></div>
 </section>
@@ -79,17 +89,17 @@
 <a class="back" href="#tools">← All Cyber Tools</a><div id="toolBody"></div>
 </section>
 <section class="wrap page" id="learning" hidden>
-<div class="kicker">// Learning</div><h1>Lab notes</h1><p class="lead">Short explanations with experiments you can try in the browser.</p>
+<div class="kicker">Learning</div><h1>Lab notes</h1><p class="lead">Short explanations with experiments you can try in the browser.</p>
 <details open><summary>How can I tell which website a link opens?</summary><p>In <code>https://shop.example.org/pay</code> the hostname is <code>shop.example.org</code>. The path starts at <code>/pay</code>. A familiar name in the path doesn’t tell you who controls the hostname.</p><p>Try <code>https://example.org/bank.example/login</code> and check the hostname. The parser reads the text without visiting the site.</p><a href="#tools/url">Inspect a URL →</a></details>
 <details><summary>Why does one space change a hash?</summary><p>A hash depends on the exact bytes of the input. Try hashing <code>hello</code> and then <code>hello </code> with a trailing space. Compare the results. Both have 64 hexadecimal characters, but they look very different.</p><a href="#tools/hash">Generate a SHA-256 hash →</a></details>
 <details><summary>How do I compare a download with the original?</summary><p>Get the expected SHA-256 value from the publisher through a trusted source. Select the downloaded file and paste the expected value into the checker. A match means the file corresponds to that digest. A malicious file can have a matching digest too.</p><a href="#tools/file">Check a file →</a></details>
 </section>
 <section class="wrap page" id="contact" hidden>
-<div class="kicker">// Contact</div><h1>Get in touch</h1><p class="lead">Find me on GitHub or open an issue for a bug or a project idea. Issues are public, so leave out passwords and personal details.</p>
+<div class="kicker">Contact</div><h1>Get in touch</h1><p class="lead">Find me on GitHub or open an issue for a bug or a project idea. Issues are public, so leave out passwords and personal details.</p>
 <div class="actions"><a class="btn primary" href="https://github.com/anishcyber887" target="_blank" rel="noopener noreferrer">GitHub profile ↗</a><a class="btn" href="https://github.com/anishcyber887/anishweb/issues/new" target="_blank" rel="noopener noreferrer">Open an issue ↗</a></div>
 </section>
 <section class="wrap page" id="admin" hidden>
-<div class="kicker">// Owner access</div><h1 id="adminTitle">Admin login</h1>
+<div class="kicker">Owner access</div><h1 id="adminTitle">Admin login</h1>
 <p role="status" id="status"></p>
 <form id="login" class="panel narrow" method="post" action="/api?action=login" hidden>
 <label>Admin ID<input name="id" required maxlength="48" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
