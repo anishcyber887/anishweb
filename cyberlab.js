@@ -18,7 +18,7 @@ function card(href,symbol,title,desc,tag=''){
 $('#features').innerHTML=[
  ['#about','user','About Me','Get to know me.'],
  ['#projects','folder','Projects','See what I’ve built.'],
- ['#tools','tools-icon','Cyber Tools','Try the browser toolkit.'],
+ ['#tools','tools-icon','Cyber Tools','Utilities and OSINT tools.'],
  ['#learning','book','Learning','Explore my lab notes.']
 ].map(x=>card(...x)).join('');
 const itemURL=i=>i.link|| (i.kind==='tool'?'#tools/'+i.id:api+'?file='+i.id);
@@ -49,10 +49,21 @@ function locationParts(){
   return (location.hash.slice(1)||old||'home').split('/');
 }
 function route(){
-  let [section,tool]=locationParts();
+  let [section,tool,subtool]=locationParts();
   if(section==='main'){$('#main').focus();return}
   if(!Object.hasOwn(labels,section))section='home';
-  const detail=section==='tools'&&tool;
+  const research=section==='tools'&&tool==='osint';
+  const detail=section==='tools'&&tool&&(!research||subtool);
+  CyberResearch.close();
+  $('#research').hidden=!research;
+  $('#utilities').hidden=research;
+  for(const tab of [$('#basicTab'),$('#osintTab')]){
+    if((tab.id==='osintTab')===research)tab.setAttribute('aria-current','page');
+    else tab.removeAttribute('aria-current');
+  }
+  const back=$('#detail .back');
+  back.href=research?'#tools/osint':'#tools';
+  back.textContent=research?'← OSINT tools':'← All Cyber Tools';
   closeMenu();
   for(const el of document.querySelectorAll('main>section'))el.hidden=el.id!==(detail?'detail':section);
   for(const a of document.querySelectorAll('header a[href^="#"]')){
@@ -61,7 +72,11 @@ function route(){
   }
   document.title=labels[section]+' | Anish CyberLab';
   $('#toolBody').replaceChildren();
-  if(detail)openTool(tool);
+  if(research){
+    document.title='OSINT | Anish CyberLab';
+    if(detail)CyberResearch.open(subtool,$('#toolBody'));
+    else CyberResearch.directory($('#research'));
+  }else if(detail)openTool(tool);
   if(section!=='admin'){$('#login').reset();$('#publish').reset();configure()}
   if(section==='admin')$('#status').textContent=!loaded?'Connecting…':!ready?'Admin access is not configured on this deployment.':'';
   window.scrollTo(0,0);
@@ -181,5 +196,5 @@ configure();render();route();
   }catch{unavailable=true}
   loaded=true;render();
   const [page,tool]=locationParts();
-  if(page==='admin'||(page==='tools'&&tool&&!builtins.some(t=>t[0]===tool)))route();
+  if(page==='admin'||(page==='tools'&&tool&&tool!=='osint'&&!builtins.some(t=>t[0]===tool)))route();
 })();
