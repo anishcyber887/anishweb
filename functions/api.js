@@ -53,6 +53,10 @@ async function handle({request:req,env}){
   const sid=(req.headers.get('Cookie')||'').match(/(?:^|;\s*)__Host-lab=([a-f0-9]{64})(?:;|$)/)?.[1];
   const sessionKey=async(value)=> 'session:'+Array.from(await digest([url.host,secret,value].join('|')),n=>n.toString(16).padStart(2,'0')).join('');
   const authenticated=async()=>ready && !!sid && Number(await db.get(await sessionKey(sid)))>Date.now();
+  if(url.searchParams.has('control')){
+    if(!ready)return error('Control is not configured on this deployment.',503);
+    return control(req,url,db,secret,authenticated);
+  }
   if(req.method==='GET'){
     if(url.searchParams.has('file'))return db?serveFile(db,url.searchParams.get('file'),req):error('Storage unavailable.',503);
     const items=[];
@@ -124,4 +128,166 @@ async function handle({request:req,env}){
 }
 export async function onRequest(context){
   try{return await handle(context)}catch{return error('Storage is temporarily unavailable. Please try again.',503)}
+}
+
+// Private Control area. Keep all records outside the public item: namespace.
+const ctlPrefix='private:control:';
+const ctlTTL=900;
+const ctlCookie=(id='',age=0)=>({'Set-Cookie':'__Host-remote='+id+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+age});
+const hex=bytes=>Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
+async function mac(secret,s){
+  const key=await crypto.subtle.importKey('raw',encoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  return hex(new Uint8Array(await crypto.subtle.sign('HMAC',key,encoder.encode(s))));
+}
+function same(a,b){
+  if(typeof a!=='string'||typeof b!=='string'||a.length!==64||b.length!==64)return false;
+  let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);
+  return d===0;
+}
+const ctlTries=new Map();
+async function limitPIN(req,db,secret){
+  // KV propagates asynchronously. This is friction, not a substitute for the owner login.
+  const who=req.headers.get('CF-Connecting-IP')||'local';
+  const ip=await mac(secret,'throttle:'+who);
+  const now=Date.now(),key=ctlPrefix+'tries:'+ip;
+  if((ctlTries.get(ip)||0)>now)return false;
+  if(ctlTries.size>4096)ctlTries.clear();
+  ctlTries.set(ip,now+1600);
+  const count=Number(await db.get(key)||0);
+  if(count>=5)return false;
+  const total=ctlPrefix+'attempt:'+Math.floor(now/900000);
+  const n=Number(await db.get(total)||0);
+  if(n>=30)return false;
+  // Fail closed if simultaneous writes exceed the KV write limit.
+  try{
+    await db.put(total,String(n+1),{expirationTtl:960});
+    await db.put(key,String(count+1),{expirationTtl:900});
+    return key;
+  }catch{return false}
+}
+
+async function control(req,url,db,secret,authenticated){
+  const op=url.searchParams.get('control'),get=req.method==='GET';
+  if(op==='build')return acceptBuild(req,url,db);
+  if(!get && req.method!=='POST')return error('Unsupported request.',405);
+  if(!get&&(req.headers.get('Origin')!==url.origin||req.headers.get('X-Lab')!=='1'))return error('Invalid origin.',403);
+  const len=Number(req.headers.get('Content-Length')||0);
+  if(!get&&(!Number.isSafeInteger(len)||len<1||len>4096))return error('Invalid size.',413);
+  const data=get?{}:await req.json().catch(()=>null);
+  if(!data||typeof data!=='object')return error('Invalid data.');
+  const pkey=ctlPrefix+'pin';
+  const pinValid=typeof data.pin==='string'&&/^[0-9]{4}$/.test(data.pin);
+  if(op==='set-pin'&&!get){
+    if(!await authenticated())return error('Sign in as the owner.',403);
+    if(!pinValid)return error('Use exactly four digits.');
+    const rev=token();
+    await db.put(pkey,JSON.stringify({rev,check:await mac(secret,'PIN|'+rev+'|'+data.pin)}));
+    return reply({saved:true},200,ctlCookie());
+  }
+  if(op==='notes'){
+    if(!await authenticated())return error('Sign in as the owner to use private notes.',403);
+    const key=ctlPrefix+'notes';
+    const list=await db.get(key,'json')||[];
+    if(get)return reply({list});
+    if(data.remove){
+      if(typeof data.remove!=='string'||!validId.test(data.remove))return error('Invalid note.');
+      const next=list.filter(n=>n.id!==data.remove);
+      await db.put(key,JSON.stringify(next));
+      return reply({list:next});
+    }
+    const title=typeof data.title==='string'?data.title.trim():'';
+    const note=typeof data.note==='string'?data.note.trim():'';
+    const port=typeof data.port==='string'?data.port.trim():'';
+    if(!title||title.length>60||note.length>350||(!note&&!port)||list.length>=60)return error('Add a title and a port or note. You can keep up to 60 notes.');
+    if(port&&(!/^[0-9]{1,5}$/.test(port)||Number(port)<1||Number(port)>65535))return error('Use a port from 1 to 65535.');
+    if(/\d{6}|pairing\s*code|password|passcode|\bpin\b/i.test(title+' '+note))return error('Keep passwords and pairing codes out of notes.');
+    list.unshift({id:crypto.randomUUID(),title,port,note});
+    await db.put(key,JSON.stringify(list));
+    return reply({list},201);
+  }
+  const sid=(req.headers.get('Cookie')||'').match(/(?:^|;\s*)__Host-remote=([a-f0-9]{64})(?:;|$)/)?.[1];
+  const skey=async id=>ctlPrefix+'session:'+await mac(secret,url.host+'|'+id);
+  if(op==='lock'&&!get){
+    if(sid)await db.delete(await skey(sid));
+    return reply({locked:true},200,ctlCookie());
+  }
+  const pin=await db.get(pkey,'json');
+  if(!pin)return error('The owner needs to set a Control PIN in Admin first.',409);
+  if(op==='unlock'&&!get){
+    if(!pinValid)return error('Enter four digits.');
+    const attempt=await limitPIN(req,db,secret);
+    if(!attempt)return error('Too many attempts. Wait before trying again.',429);
+    if(!same(await mac(secret,'PIN|'+pin.rev+'|'+data.pin),pin.check))return error('Incorrect Control PIN.',401);
+    const id=token(),expires=Date.now()+ctlTTL*1000;
+    await db.put(await skey(id),JSON.stringify({expires,rev:pin.rev}),{expirationTtl:ctlTTL});
+    // Only clear this address on successful entry. The aggregate budget still applies.
+    try{await db.delete(attempt)}catch{}
+    return reply({expires},200,ctlCookie(id,ctlTTL));
+  }
+  const grant=sid&&await db.get(await skey(sid),'json');
+  if(!grant||grant.rev!==pin.rev||!(grant.expires>Date.now()))return error('Enter the Control PIN.',401);
+  if(get&&op==='apk'){
+    const apk=await db.get(ctlPrefix+'apk','arrayBuffer');
+    if(!apk)return error('The Android build is not available yet.',404);
+    return new Response(apk,{headers:{...headers,'Content-Type':'application/vnd.android.package-archive','Content-Disposition':'attachment; filename="Anish-Control.apk"','Content-Security-Policy':"default-src 'none'; sandbox"}});
+  }
+  if(get&&op==='panel'){
+    const build=await db.get(ctlPrefix+'version','json');
+    return reply({expires:grant.expires,build,tools:[
+      {id:'tv',title:'TV Control',subtitle:'Android TV or Google TV',text:'Enter the TV’s Wi-Fi address and the code shown on its screen. Use the directional pad, Home, Back, volume and playback keys.'},
+      {id:'phone',title:'Phone Control',subtitle:'Two Android phones',text:'Open the app on both phones. Compare the connection code and approve on both screens to share media controls, volume and short notes.'}
+    ]});
+  }
+  return error('Unknown operation.',404);
+}
+
+// The release job proves its identity with a short-lived GitHub OIDC token.
+// The signing store is never a public artifact or a website download.
+const sourceRepo='anishcyber887/anishweb',buildOrigin='https://anishcyberlab.pages.dev';
+const oidcIssuer='https://token.actions.githubusercontent.com';
+function b64(s){
+  return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+}
+async function verifiedJob(auth){
+  if(!auth||auth.length>14000||!/^Bearer [A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(auth))return null;
+  const [h,p,s]=auth.slice(7).split('.');
+  const unpack=v=>JSON.parse(new TextDecoder().decode(b64(v)));
+  const head=unpack(h),claim=unpack(p),now=Date.now()/1000;
+  const branch='refs/heads/main',workflow=sourceRepo+'/.github/workflows/companion.yml@'+branch;
+  if(head.alg!=='RS256'||typeof head.kid!=='string'||claim.iss!==oidcIssuer||
+    claim.aud!==buildOrigin+'/api?control=build'||claim.repository!==sourceRepo||
+    claim.repository_owner!=='anishcyber887'||claim.ref!==branch||claim.workflow_ref!==workflow||
+    (claim.job_workflow_ref&&claim.job_workflow_ref!==workflow)||
+    !['push','workflow_dispatch'].includes(claim.event_name)||claim.runner_environment!=='github-hosted'||
+    !/^[a-f0-9]{40}$/.test(claim.sha)||!(claim.exp>now)||!(claim.nbf<=now+15)||!(claim.iat>now-600))return null;
+  const keys=await (await fetch(oidcIssuer+'/.well-known/jwks',{redirect:'error'})).json();
+  const jwk=keys.keys.find(k=>k.kid===head.kid&&k.kty==='RSA');
+  if(!jwk)return null;
+  const algo='RSASSA-PKCS1-v1_5';
+  const key=await crypto.subtle.importKey('jwk',jwk,{name:algo,hash:'SHA-256'},false,['verify']);
+  return await crypto.subtle.verify(algo,key,b64(s),encoder.encode(h+'.'+p))?claim:null;
+}
+async function acceptBuild(req,url,db){
+  if(req.method!=='POST'||url.origin!==buildOrigin)return error('Unavailable.',404);
+  const job=await verifiedJob(req.headers.get('Authorization')).catch(()=>null);
+  if(!job)return error('This endpoint is reserved for signed builds.',403);
+  const key=ctlPrefix+'android-signing-v1',old=await db.get(key,'json');
+  if(req.headers.get('X-Build-Action')==='signer')return reply({store:old});
+  const len=Number(req.headers.get('Content-Length')||0);
+  if(len<1||len>limit)return error('Invalid size.',413);
+  const form=await req.formData(),apk=form.get('apk');
+  if(!apk||!apk.size||apk.size>limit)return error('APK missing.');
+  const bytes=new Uint8Array(await apk.arrayBuffer());
+  if(bytes[0]!==80||bytes[1]!==75||bytes[2]!==3||bytes[3]!==4)return error('Invalid package.');
+  const cert=form.get('cert');
+  if(!/^[a-f0-9]{64}$/.test(cert)||old&&old.cert!==cert)return error('Signing identity mismatch.',409);
+  if(!old){
+    const data=form.get('store'),pass=form.get('pass');
+    if(!data||data.length>20000||b64(data).length<1024||!/^[a-f0-9]{64}$/.test(pass))return error('Missing release key.');
+    await db.put(key,JSON.stringify({data,pass,cert}));
+  }
+  const sha256=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)));
+  await db.put(ctlPrefix+'apk',bytes);
+  await db.put(ctlPrefix+'version',JSON.stringify({sha256,cert,bytes:bytes.length,commit:job.sha}));
+  return reply({sha256},201);
 }
