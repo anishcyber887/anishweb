@@ -11,18 +11,33 @@ async function send(body,action){
   const id=await fetch(auth,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error'});
   if(!id.ok)throw Error('Could not authenticate the release job.');
   const {value}=await id.json();
+  // Compare only non-secret policy labels. Never log credentials or token values.
+  const jwt=JSON.parse(Buffer.from(value.split('.')[1],'base64url'));
+  const expected={iss:'https://token.actions.githubusercontent.com',aud:endpoint,
+    repository:process.env.GITHUB_REPOSITORY,repository_owner:process.env.GITHUB_REPOSITORY_OWNER,
+    ref:'refs/heads/main',workflow_ref:process.env.GITHUB_WORKFLOW_REF,runner_environment:'github-hosted',
+    event_name:process.env.GITHUB_EVENT_NAME,sha:process.env.GITHUB_SHA};
+  const mismatch=Object.keys(expected).filter(k=>expected[k]!==jwt[k]);
+  if(jwt.job_workflow_ref&&jwt.job_workflow_ref!==expected.workflow_ref)mismatch.push('job_workflow_ref');
+  const now=Date.now()/1000;
+  if(!(jwt.exp>now&&jwt.iat>now-600&&jwt.nbf<=now+15))mismatch.push('clock');
+  if(mismatch.length)throw Error('Release identity check failed at '+mismatch.join(', '));
   const response=await fetch(endpoint,{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+value,'X-Build-Action':action},body});
-  if(!response.ok||!response.headers.get('Content-Type')?.includes('application/json'))throw Error('Release endpoint returned '+response.status);
+  if(!response.ok||!response.headers.get('Content-Type')?.includes('application/json')){
+    const stage=response.headers.get('X-Release-Stage')||'';
+    const kind=response.headers.get('Content-Type')?.includes('application/json')?'function':'edge';
+    throw Error('Release endpoint returned '+response.status+' ('+kind+') '+(/^[a-z0-9-]{1,28}$/.test(stage)?stage:''));
+  }
   return response.json();
 }
 let config;
-for(let i=0;i<8;i++){
+for(let i=0;i<5;i++){
   try{
     config=await send('{}','signer');
     if(Object.hasOwn(config,'store'))break;
     config=undefined;
-  }catch(e){if(i===7)throw e;}
-  console.log('Waiting for the Pages Function to deploy…');await pause(15000);
+  }catch(e){if(i===4||e.message.startsWith('Release identity'))throw e;console.log('Release check',e.message.startsWith('Release endpoint')?e.message:'unavailable');}
+  console.log('Waiting for the Pages Function to deploy…');await pause(8000);
 }
 if(!config)throw Error('Release endpoint unavailable.');
 const {store}=config,path=temp+'/signing.p12',apk=temp+'/Anish-Control.apk';
@@ -43,3 +58,12 @@ if(!store){data.append('store',readFileSync(path).toString('base64'));data.appen
 const published=await send(data,'publish');
 if(published.sha256!==sha256)throw Error('Upload checksum mismatch.');
 console.log('Verified and stored the APK in the gated download area. SHA-256 '+sha256);
+for(let attempt=1;attempt<=8;attempt++){
+  try{
+    const stored=await send('{}','verify');
+    if(stored.sha256===sha256)break;
+  }catch{}
+  if(attempt===8)throw Error('Stored APK could not be verified.');
+  await pause(10000);
+}
+console.log('Cloudflare read-back verified against the signed APK.');
