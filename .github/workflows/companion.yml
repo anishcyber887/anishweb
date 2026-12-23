@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths: ['.github/workflows/companion.yml', 'MainActivity.java', 'LocalLink.java', 'TvWire.java', 'AndroidManifest.xml', 'build-companion.sh', 'companion-release.mjs']
 permissions:
-  contents: read
+  contents: write
   id-token: write
 concurrency:
   group: companion-release
@@ -16,7 +16,24 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - run: bash build-companion.sh
+      - name: Save a draft release for the repository owner
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="$RUNNER_TEMP/Anish-Control.apk"
+          test -s "$apk"
+          tag="companion-1.0-b${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
+          sum=$(sha256sum "$apk" | cut -d' ' -f1)
+          gh release create "$tag" "$apk" --draft --target "$GITHUB_SHA" \
+            --title "Anish Control 1.0 (build $GITHUB_RUN_NUMBER)" \
+            --notes "Android 8 or later. Keep this release as a draft to preserve PIN-protected distribution on https://anishcyberlab.pages.dev/#tools/control. SHA-256 $sum"
+          asset=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.draft and .tag_name==\"$tag\") | .assets[] | select(.name==\"Anish-Control.apk\") | .id")
+          test -n "$asset"
+          gh api "repos/$GITHUB_REPOSITORY/releases/assets/$asset" -H 'Accept: application/octet-stream' | cmp - "$apk"
+          echo "GitHub draft verified byte for byte. SHA-256 $sum"
