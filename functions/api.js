@@ -246,32 +246,49 @@ async function control(req,url,db,secret,authenticated){
 const sourceRepo='anishcyber887/anishweb',buildOrigin='https://anishcyberlab.pages.dev';
 const oidcIssuer='https://token.actions.githubusercontent.com';
 function b64(s){
-  return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const encoded=s.replace(/-/g,'+').replace(/_/g,'/');
+  return Uint8Array.from(atob(encoded.padEnd(Math.ceil(encoded.length/4)*4,'=')),c=>c.charCodeAt(0));
 }
-async function verifiedJob(auth){
+async function verifiedJob(auth,check){
+  check.stage='authorization';
   if(!auth||auth.length>14000||!/^Bearer [A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(auth))return null;
+  check.stage='encoding';
   const [h,p,s]=auth.slice(7).split('.');
   const unpack=v=>JSON.parse(new TextDecoder().decode(b64(v)));
   const head=unpack(h),claim=unpack(p),now=Date.now()/1000;
   const branch='refs/heads/main',workflow=sourceRepo+'/.github/workflows/companion.yml@'+branch;
+  check.stage='policy';
   if(head.alg!=='RS256'||typeof head.kid!=='string'||claim.iss!==oidcIssuer||
     claim.aud!==buildOrigin+'/api?control=build'||claim.repository!==sourceRepo||
     claim.repository_owner!=='anishcyber887'||claim.ref!==branch||claim.workflow_ref!==workflow||
     (claim.job_workflow_ref&&claim.job_workflow_ref!==workflow)||
     !['push','workflow_dispatch'].includes(claim.event_name)||claim.runner_environment!=='github-hosted'||
     !/^[a-f0-9]{40}$/.test(claim.sha)||!(claim.exp>now)||!(claim.nbf<=now+15)||!(claim.iat>now-600))return null;
-  const keys=await (await fetch(oidcIssuer+'/.well-known/jwks',{redirect:'error'})).json();
+  check.stage='issuer';
+  const verifiedKeys=await fetch(oidcIssuer+'/.well-known/jwks',{redirect:'error',headers:{Accept:'application/json','User-Agent':'AnishCyberLab-Release/1.0'}});
+  if(!verifiedKeys.ok){check.stage='issuer-'+verifiedKeys.status;return null}
+  check.stage='key-id';
+  const keys=await verifiedKeys.json();
   const jwk=keys.keys.find(k=>k.kid===head.kid&&k.kty==='RSA');
-  if(!jwk)return null;
+  if(!jwk||(jwk.alg&&jwk.alg!=='RS256')||(jwk.use&&jwk.use!=='sig'))return null;
+  check.stage='key-import';
   const algo='RSASSA-PKCS1-v1_5';
-  const key=await crypto.subtle.importKey('jwk',jwk,{name:algo,hash:'SHA-256'},false,['verify']);
+  const key=await crypto.subtle.importKey('jwk',{kty:jwk.kty,n:jwk.n,e:jwk.e},{name:algo,hash:'SHA-256'},false,['verify']);
+  check.stage='signature';
   return await crypto.subtle.verify(algo,key,b64(s),encoder.encode(h+'.'+p))?claim:null;
 }
 async function acceptBuild(req,url,db){
   if(req.method!=='POST'||url.origin!==buildOrigin)return error('Unavailable.',404);
-  const job=await verifiedJob(req.headers.get('Authorization')).catch(()=>null);
-  if(!job)return error('This endpoint is reserved for signed builds.',403);
+  const check={stage:'request'};
+  const job=await verifiedJob(req.headers.get('Authorization'),check).catch(()=>null);
+  if(!job)return reply({error:'This endpoint is reserved for signed builds.'},403,{'X-Release-Stage':check.stage});
   const key=ctlPrefix+'android-signing-v1',old=await db.get(key,'json');
+  if(req.headers.get('X-Build-Action')==='verify'){
+    const version=await db.get(ctlPrefix+'version','json');
+    const installed=await db.get(ctlPrefix+'apk','arrayBuffer');
+    if(!installed||!version||version.commit!==job.sha)return error('Build still synchronizing.',409);
+    return reply({sha256:hex(new Uint8Array(await crypto.subtle.digest('SHA-256',installed)))});
+  }
   if(req.headers.get('X-Build-Action')==='signer')return reply({store:old});
   const len=Number(req.headers.get('Content-Length')||0);
   if(len<1||len>limit)return error('Invalid size.',413);
