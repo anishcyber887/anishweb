@@ -37,6 +37,7 @@ function render(){
   $('#adminTitle').textContent=admin?'Manage content':'Admin login';
   $('#login').hidden=admin||!ready;
   $('#desk').hidden=!admin;
+  if(!admin)ControlUI.clearOwner();
 }
 function closeMenu(){
   $('#nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');
@@ -53,12 +54,16 @@ function route(){
   if(section==='main'){$('#main').focus();return}
   if(!Object.hasOwn(labels,section))section='home';
   const research=section==='tools'&&tool==='osint';
-  const detail=section==='tools'&&tool&&(!research||subtool);
+  const remote=section==='tools'&&tool==='control';
+  const detail=section==='tools'&&tool&&!remote&&(!research||subtool);
   CyberResearch.close();
   $('#research').hidden=!research;
-  $('#utilities').hidden=research;
-  for(const tab of [$('#basicTab'),$('#osintTab')]){
-    if((tab.id==='osintTab')===research)tab.setAttribute('aria-current','page');
+  $('#utilities').hidden=research||remote;
+  $('#control').hidden=!remote;
+  ControlUI.route(remote);
+  if(section!=='admin')ControlUI.clearOwner();
+  for(const tab of [$('#basicTab'),$('#osintTab'),$('#controlTab')]){
+    if(tab.id===(remote?'controlTab':research?'osintTab':'basicTab'))tab.setAttribute('aria-current','page');
     else tab.removeAttribute('aria-current');
   }
   const back=$('#detail .back');
@@ -72,7 +77,8 @@ function route(){
   }
   document.title=labels[section]+' | Anish CyberLab';
   $('#toolBody').replaceChildren();
-  if(research){
+  if(remote)document.title='Control | Anish CyberLab';
+  else if(research){
     document.title='OSINT | Anish CyberLab';
     if(detail)CyberResearch.open(subtool,$('#toolBody'));
     else CyberResearch.directory($('#research'));
@@ -196,5 +202,5 @@ configure();render();route();
   }catch{unavailable=true}
   loaded=true;render();
   const [page,tool]=locationParts();
-  if(page==='admin'||(page==='tools'&&tool&&tool!=='osint'&&!builtins.some(t=>t[0]===tool)))route();
+  if(page==='admin'||(page==='tools'&&tool&&tool!=='osint'&&tool!=='control'&&!builtins.some(t=>t[0]===tool)))route();
 })();

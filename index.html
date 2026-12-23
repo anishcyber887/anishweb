@@ -16,9 +16,11 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://anishcyberlab.pages.dev/anish-icon.png">
 <script src="theme.js"></script>
-<link rel="stylesheet" href="cyberlab.css?v=3">
+<link rel="stylesheet" href="cyberlab.css?v=4">
+<link rel="stylesheet" href="control.css?v=1">
+<script defer src="control.js?v=1"></script>
 <script defer src="osint.js"></script>
-<script defer src="cyberlab.js?v=3"></script>
+<script defer src="cyberlab.js?v=4"></script>
 <script defer src="globe.js"></script>
 </head>
 <body>
@@ -96,7 +98,8 @@
 </section>
 <section class="wrap page" id="tools" hidden>
 <div class="kicker">Toolkit</div><h1>Cyber Tools</h1>
-<div class="tool-switch" role="navigation" aria-label="Tool categories"><a id="basicTab" href="#tools"><svg><use href="#tools-icon"/></svg>Utilities</a><a id="osintTab" href="#tools/osint"><svg><use href="#lens"/></svg>OSINT</a></div>
+<div class="tool-switch" role="navigation" aria-label="Tool categories"><a id="basicTab" href="#tools"><svg><use href="#tools-icon"/></svg>Utilities</a><a id="osintTab" href="#tools/osint"><svg><use href="#lens"/></svg>OSINT</a><a id="controlTab" href="#tools/control"><svg><use href="#lock"/></svg>Control</a></div>
+<div id="control" hidden></div>
 <div id="research" hidden></div>
 <div id="utilities">
 <p class="lead">The four built-in tools process your input on this device. Try them with sample data.</p>
@@ -125,7 +128,18 @@
 </form>
 <div id="desk" hidden>
 <div class="actions"><button class="btn" id="logout">Sign out</button><span>Sessions last one hour.</span></div>
-<div class="grid manage">
+<details id="ownerControl"><summary>Control PIN &amp; private notes</summary>
+<div class="grid">
+<form id="setPin" method="post"><h3>Control access</h3><p>Set a PIN for the tools and Android download. Changing it ends existing web sessions once the update reaches each region.</p>
+<label>New four-digit PIN<input name="pin" type="password" autocomplete="new-password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" required></label>
+<button class="btn">Save PIN</button><p role="status"></p></form>
+<form id="portForm" method="post"><h3>Private notes</h3>
+<p>Save connection details across devices. Leave out passwords, PINs and pairing codes.</p>
+<label>Title<input name="title" maxlength="60" placeholder="Living room TV" required></label>
+<label>Port (optional)<input name="port" inputmode="numeric" maxlength="5" pattern="[0-9]{1,5}" placeholder="6466"></label>
+<label>Note (optional)<textarea name="note" maxlength="350" rows="2"></textarea></label>
+<button class="btn">Save note</button><p role="status"></p><div id="myNotes"></div></form>
+</div></details><div class="grid manage">
 <form class="panel" id="publish" method="post" enctype="multipart/form-data">
 <h2>Publish an item</h2>
 <label>Section<select name="kind"><option value="certificate">Certificates</option><option value="tool">Cyber Tools</option><option value="project">Projects</option></select></label>
