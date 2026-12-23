@@ -1,190 +1,118 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Anish CyberLab | Cybersecurity Portfolio</title>
-  <meta name="description" content="Anish CyberLab: a personal cybersecurity portfolio with projects, learning notes, and safe educational browser tools.">
-  <meta name="theme-color" content="#050a14">
-
-  <!-- CHANGE LATER if the domain setup changes -->
-  <link rel="canonical" href="https://anishweb.work.gd/">
-
-  <!-- Social sharing (no image yet; add og:image later) -->
-  <meta property="og:title" content="Anish CyberLab">
-  <meta property="og:description" content="Exploring Cybersecurity. Building a Safer Digital World.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://anishweb.work.gd/">
-
-  <!-- CSS: keep this order on every page -->
-  <link rel="stylesheet" href="/css/base.css">
-  <link rel="stylesheet" href="/css/layout.css">
-  <link rel="stylesheet" href="/css/components.css">
-  <link rel="stylesheet" href="/css/responsive.css">
-
-  <script defer src="/js/main.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050a14">
+<title>Anish CyberLab | Cybersecurity Portfolio</title>
+<meta name="description" content="Anish’s cybersecurity portfolio, browser tools, programming projects and learning notes.">
+<meta property="og:title" content="Anish CyberLab">
+<meta property="og:description" content="Exploring Cybersecurity. Building a Safer Digital World.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23091528'/%3E%3Cpath d='M9 11l9 9-9 9m11 0h11' stroke='%2300e5ff' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="cyberlab.css">
+<script defer src="cyberlab.js"></script>
+<script defer src="globe.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to main content</a>
-
-  <!-- ===== HEADER / NAVIGATION (copy this block to every page) ===== -->
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="/" aria-label="Anish CyberLab home">
-        <span class="brand-mark" aria-hidden="true">&gt;_</span>
-        <span class="brand-name">Anish<span class="accent">CyberLab</span></span>
-      </a>
-
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-        <span class="sr-only">Menu</span>
-        <span class="nav-toggle-bars" aria-hidden="true"></span>
-      </button>
-
-      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
-        <ul class="nav-list">
-          <li><a href="/">Home</a></li>
-          <li><a href="/about.html">About</a></li>
-          <li><a href="/certificates.html">Certificates</a></li>
-          <li><a href="/projects.html">Projects</a></li>
-          <li><a href="/tools.html">Cyber Tools</a></li>
-          <li><a href="/learning.html">Learning</a></li>
-          <li><a href="/contact.html">Contact</a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
-
-  <main id="main">
-
-    <!-- ===== HERO ===== -->
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="container hero-inner">
-        <div class="hero-text">
-          <p class="badge"><span class="badge-dot" aria-hidden="true"></span>Portfolio in progress</p>
-
-          <h1 id="hero-title">
-            Exploring Cybersecurity.
-            <span class="gradient-text">Building a Safer Digital World.</span>
-          </h1>
-
-          <!-- EDIT: replace this placeholder with your own introduction -->
-          <p class="hero-lead">
-            Welcome to Anish CyberLab.
-            <span class="placeholder">[PLACEHOLDER: Write 2–3 sentences introducing yourself, your interests in cybersecurity, and what visitors will find here.]</span>
-          </p>
-
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="/projects.html">View Projects</a>
-            <a class="btn btn-secondary" href="/tools.html">Cyber Tools</a>
-            <a class="btn btn-ghost" href="/contact.html">Contact</a>
-          </div>
-        </div>
-
-        <div class="hero-visual">
-          <figure class="photo-frame">
-            <!-- EDIT: replace the src with your real photo, e.g. /assets/images/profile.jpg
-                 and update the alt text to describe you. -->
-            <img src="/assets/images/profile-placeholder.svg"
-                 alt="Profile photo placeholder. Replace with your own photo."
-                 width="400" height="400">
-            <figcaption class="placeholder">[PLACEHOLDER: Replace with your profile photo]</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== FEATURED SECTIONS ===== -->
-    <section class="section" aria-labelledby="featured-title">
-      <div class="container">
-        <div class="section-head reveal">
-          <p class="eyebrow">// Explore</p>
-          <h2 id="featured-title">Featured Sections</h2>
-          <p class="section-sub">A quick preview of what this site covers.</p>
-        </div>
-
-        <div class="card-grid">
-
-          <article class="card reveal">
-            <span class="card-index" aria-hidden="true">01</span>
-            <h3>About Me</h3>
-            <p>
-              <span class="placeholder">[PLACEHOLDER: Short summary of your background, education, and career goals.]</span>
-            </p>
-            <a class="card-link" href="/about.html">Read more <span aria-hidden="true">&rarr;</span></a>
-          </article>
-
-          <article class="card reveal">
-            <span class="card-index" aria-hidden="true">02</span>
-            <h3>Projects</h3>
-            <p>
-              Cybersecurity and programming projects will appear here.
-              <span class="placeholder">[PLACEHOLDER: Add your real projects later.]</span>
-            </p>
-            <a class="card-link" href="/projects.html">View projects <span aria-hidden="true">&rarr;</span></a>
-          </article>
-
-          <article class="card reveal">
-            <span class="card-index" aria-hidden="true">03</span>
-            <h3>Cyber Tools</h3>
-            <p>
-              Educational browser tools: password strength checker, SHA-256 hash generator,
-              file integrity checker, and URL structure checker. They run locally in your browser.
-              <span class="badge badge-soft">Coming soon</span>
-            </p>
-            <a class="card-link" href="/tools.html">Open tools <span aria-hidden="true">&rarr;</span></a>
-          </article>
-
-          <article class="card reveal">
-            <span class="card-index" aria-hidden="true">04</span>
-            <h3>Learning &amp; Research</h3>
-            <p>
-              Tutorials, notes, and cybersecurity learning resources.
-              <span class="placeholder">[PLACEHOLDER: Add your own notes and resources later.]</span>
-            </p>
-            <a class="card-link" href="/learning.html">Start learning <span aria-hidden="true">&rarr;</span></a>
-          </article>
-
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ===== FOOTER (copy this block to every page) ===== -->
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-brand">
-        <a class="brand" href="/" aria-label="Anish CyberLab home">
-          <span class="brand-mark" aria-hidden="true">&gt;_</span>
-          <span class="brand-name">Anish<span class="accent">CyberLab</span></span>
-        </a>
-        <p class="footer-note">Educational cybersecurity portfolio. Tools are for learning and legitimate use only.</p>
-      </div>
-
-      <nav aria-label="Footer navigation">
-        <h2 class="footer-title">Pages</h2>
-        <ul class="footer-list">
-          <li><a href="/about.html">About</a></li>
-          <li><a href="/projects.html">Projects</a></li>
-          <li><a href="/tools.html">Cyber Tools</a></li>
-          <li><a href="/learning.html">Learning</a></li>
-          <li><a href="/contact.html">Contact</a></li>
-        </ul>
-      </nav>
-
-      <div>
-        <h2 class="footer-title">Connect</h2>
-        <ul class="footer-list">
-          <li><a href="https://github.com/anishcyber887" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-          <li><span class="placeholder">[PLACEHOLDER: LinkedIn URL]</span></li>
-          <li><span class="placeholder">[PLACEHOLDER: Email address]</span></li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="container footer-bottom">
-      <p>&copy; <span id="year">2026</span> Anish CyberLab. All rights reserved.</p>
-    </div>
-  </footer>
-</body>
-</html>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+<symbol id="tools-icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M2 18V6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2zM2 10h20"/></symbol>
+<symbol id="award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="7"/><path d="m7 14-2 8 7-3 7 3-2-8"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6zM8 12l3 3 5-6"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M9 15l6-6m-4-3 2-2a5 5 0 0 1 7 7l-3 3m-4 4-2 2a5 5 0 0 1-7-7l3-3"/></symbol>
+<symbol id="hash" viewBox="0 0 24 24"><path d="M10 3 6 21M18 3l-4 18M4 9h17M3 15h17"/></symbol>
+<symbol id="menu-icon" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" stroke-width="3"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="#home"><b>&gt;_</b>Anish<span>CyberLab</span></a>
+<nav id="nav" aria-label="Main">
+<a href="#home">Home</a><a href="#about">About</a><a href="#certificates">Certificates</a><a href="#projects">Projects</a><a href="#tools">Cyber Tools</a><a href="#learning">Learning</a><a href="#contact">Contact</a>
+</nav>
+<a class="square" href="#admin" id="account" aria-label="Admin login" title="Admin login"><svg><use href="#lock"/></svg></a>
+<button class="square" id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu"><svg><use href="#menu-icon"/></svg></button>
+</div></header>
+<main id="main" tabindex="-1">
+<section id="home">
+<div class="hero">
+<div class="wrap split">
+<div class="intro">
+<div class="kicker"><i></i> Cybersecurity portfolio</div>
+<h1>Exploring<br>Cybersecurity.<br><span>Building a Safer<br>Digital World.</span></h1>
+<p>Hi, I’m Anish. I build small tools to explore how security works, from checking a file’s integrity to understanding what’s inside a URL.</p>
+<div class="actions"><a class="btn primary" href="#projects">View Projects <svg><use href="#arrow"/></svg></a><a class="btn" href="#tools"><svg><use href="#tools-icon"/></svg> Cyber Tools</a><a class="quiet" href="#contact">Contact <svg><use href="#out"/></svg></a></div>
+</div>
+<div class="art">
+<canvas id="world" width="1000" height="1000" role="img" aria-label="A rotating globe with illuminated network routes"></canvas>
+<button id="motion" class="square" aria-label="Pause globe" title="Pause globe"><svg><use href="#pause"/></svg></button>
+</div>
+</div></div>
+<div class="wrap feature"><div class="kicker">// Explore</div><h2>Featured Sections</h2><div class="grid four" id="features"></div></div>
+</section>
+<section class="wrap page" id="about" hidden>
+<div class="kicker">// About me</div><h1>Hi, I’m <span>Anish.</span></h1>
+<p class="lead">I’m a student exploring cybersecurity and programming. CyberLab is where I share my projects, the tools I use to learn and the questions behind them.</p>
+<div class="grid"><article><h2>What I’m learning</h2><p>I’m studying data structures in C and exploring how browsers handle links, passwords and files.</p><a href="#learning">Read my notes →</a></article>
+<article><h2>What I’m building</h2><p>I turn questions into small experiments. Can I spot a misleading link? How can I tell if two files have the same contents?</p><a href="#projects">Explore my projects →</a></article></div>
+</section>
+<section class="wrap page" id="certificates" hidden>
+<div class="kicker">// Credentials</div><h1>Certificates</h1><p class="lead">Course completions, workshops and participation certificates.</p>
+<div id="certList" class="grid"></div>
+</section>
+<section class="wrap page" id="projects" hidden>
+<div class="kicker">// Portfolio</div><h1>Projects</h1><p class="lead">Experiments in web development and browser security.</p>
+<div class="grid" id="projectList"></div>
+</section>
+<section class="wrap page" id="tools" hidden>
+<div class="kicker">// Toolkit</div><h1>Cyber Tools</h1>
+<p class="lead">The four built-in tools process your input on this device. Try them with sample data.</p>
+<div class="grid" id="toolList"></div>
+</section>
+<section class="wrap page" id="detail" hidden>
+<a class="back" href="#tools">← All Cyber Tools</a><div id="toolBody"></div>
+</section>
+<section class="wrap page" id="learning" hidden>
+<div class="kicker">// Learning</div><h1>Lab notes</h1><p class="lead">Short explanations with experiments you can try in the browser.</p>
+<details open><summary>How can I tell which website a link opens?</summary><p>In <code>https://shop.example.org/pay</code> the hostname is <code>shop.example.org</code>. The path starts at <code>/pay</code>. A familiar name in the path doesn’t tell you who controls the hostname.</p><p>Try <code>https://example.org/bank.example/login</code> and check the hostname. The parser reads the text without visiting the site.</p><a href="#tools/url">Inspect a URL →</a></details>
+<details><summary>Why does one space change a hash?</summary><p>A hash depends on the exact bytes of the input. Try hashing <code>hello</code> and then <code>hello </code> with a trailing space. Compare the results. Both have 64 hexadecimal characters, but they look very different.</p><a href="#tools/hash">Generate a SHA-256 hash →</a></details>
+<details><summary>How do I compare a download with the original?</summary><p>Get the expected SHA-256 value from the publisher through a trusted source. Select the downloaded file and paste the expected value into the checker. A match means the file corresponds to that digest. A malicious file can have a matching digest too.</p><a href="#tools/file">Check a file →</a></details>
+</section>
+<section class="wrap page" id="contact" hidden>
+<div class="kicker">// Contact</div><h1>Get in touch</h1><p class="lead">Find me on GitHub or open an issue for a bug or a project idea. Issues are public, so leave out passwords and personal details.</p>
+<div class="actions"><a class="btn primary" href="https://github.com/anishcyber887" target="_blank" rel="noopener noreferrer">GitHub profile ↗</a><a class="btn" href="https://github.com/anishcyber887/anishweb/issues/new" target="_blank" rel="noopener noreferrer">Open an issue ↗</a></div>
+</section>
+<section class="wrap page" id="admin" hidden>
+<div class="kicker">// Owner access</div><h1 id="adminTitle">Admin login</h1>
+<p role="status" id="status"></p>
+<form id="login" class="panel narrow" method="post" action="/api?action=login" hidden>
+<label>Admin ID<input name="id" required maxlength="48" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+<label>Password<input name="password" type="password" required maxlength="100" autocomplete="current-password"></label>
+<button class="btn primary">Sign in</button>
+</form>
+<div id="desk" hidden>
+<div class="actions"><button class="btn" id="logout">Sign out</button><span>Sessions last one hour.</span></div>
+<div class="grid manage">
+<form class="panel" id="publish" method="post" enctype="multipart/form-data">
+<h2>Publish an item</h2>
+<label>Section<select name="kind"><option value="certificate">Certificates</option><option value="tool">Cyber Tools</option><option value="project">Projects</option></select></label>
+<label>Title<input name="title" required maxlength="90"></label>
+<label><span id="descLabel">Issuer</span><input name="description" maxlength="180"></label>
+<label id="dateLabel">Issue date (optional)<input name="date" type="date"></label>
+<label id="modeLabel">Source<select name="mode"><option value="file">Upload a file</option><option value="link">Add an HTTPS link</option></select></label>
+<label id="fileLabel">File<input type="file" name="file" required><small id="hint"></small></label>
+<label id="urlLabel" hidden>Public URL<input type="url" name="link" maxlength="380" placeholder="https://example.org/" disabled></label>
+<p>Anyone can view published items. Remove personal details before uploading.</p>
+<button class="btn primary">Publish</button>
+</form>
+<div><h2>Published items</h2><div id="myItems"></div></div></div></div>
+</section>
+</main>
+<footer><div class="wrap foot"><span>© 2026 Anish CyberLab</span><a href="#certificates">Certificates</a><a href="#learning">Learning</a><a href="#contact">Contact</a><a href="https://github.com/anishcyber887" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></footer>
+</body></html>
