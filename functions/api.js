@@ -265,7 +265,7 @@ async function verifiedJob(auth,check){
     !['push','workflow_dispatch'].includes(claim.event_name)||claim.runner_environment!=='github-hosted'||
     !/^[a-f0-9]{40}$/.test(claim.sha)||!(claim.exp>now)||!(claim.nbf<=now+15)||!(claim.iat>now-600))return null;
   check.stage='issuer';
-  const verifiedKeys=await fetch(oidcIssuer+'/.well-known/jwks',{redirect:'error',headers:{Accept:'application/json','User-Agent':'AnishCyberLab-Release/1.0'}});
+  const verifiedKeys=await fetch(oidcIssuer+'/.well-known/jwks',{redirect:'manual',headers:{Accept:'application/json','User-Agent':'AnishCyberLab-Release/1.0'}});
   if(!verifiedKeys.ok){check.stage='issuer-'+verifiedKeys.status;return null}
   check.stage='key-id';
   const keys=await verifiedKeys.json();
