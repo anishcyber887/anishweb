@@ -1,5 +1,10 @@
 // Cloudflare Pages Function. Set LAB (KV binding) and ADMIN_KEY (encrypted secret).
-// ADMIN_KEY is the SHA-256 hex digest of ID:password. Only use a randomly generated 192-bit password.
+// ADMIN_KEY stays private for session and Control authentication only.
+// The owner password is a random 192-bit token. Rotate the public salt and
+// verifier together. No plaintext or reusable login token goes in this file.
+const loginSalt='660e93dd59666024eb302fd26eb59212';
+const loginVerifier='8087f40451e8406792aad3012fc924db1932371235176a6e7ba0827c65bf6e7a';
+const matchesOwner=async (id,password)=>equal(loginSalt+':'+hex(await digest(id+':'+password)),loginVerifier);
 const cookieName = '__Host-lab';
 const lifetime = 3600;
 const encoder = new TextEncoder();
@@ -49,9 +54,10 @@ async function serveFile(db,id,req){
 }
 async function handle({request:req,env}){
   const url=new URL(req.url), db=env.LAB, secret=env.ADMIN_KEY||'';
-  const ready=!!db && /^[a-f0-9]{64}$/.test(secret);
+  // Do not enable this deployment if it would reuse the old login.
+  const ready=!!db && /^[a-f0-9]{64}$/.test(secret) && !await equal(loginSalt+':'+secret,loginVerifier);
   const sid=(req.headers.get('Cookie')||'').match(/(?:^|;\s*)__Host-lab=([a-f0-9]{64})(?:;|$)/)?.[1];
-  const sessionKey=async(value)=> 'session:'+Array.from(await digest([url.host,secret,value].join('|')),n=>n.toString(16).padStart(2,'0')).join('');
+  const sessionKey=async value=>'session:v2:'+await mac(secret,[url.host,loginVerifier,value].join('|'));
   const authenticated=async()=>ready && !!sid && Number(await db.get(await sessionKey(sid)))>Date.now();
   if(url.searchParams.has('control')){
     if(!ready)return error('Control is not configured on this deployment.',503);
@@ -83,7 +89,7 @@ async function handle({request:req,env}){
     if(entry.count>=6)return error('Try again in one minute.',429);
     const a=await req.json().catch(()=>null);
     if(!a || typeof a.id!=='string' || typeof a.password!=='string' || a.id.includes(':') ||
-       !await equal(a.id+':'+a.password,secret)){
+       !await matchesOwner(a.id,a.password)){
       if(attempts.size>4096)attempts.clear();
       entry.count++; attempts.set(ip,entry);
       return error('Incorrect ID or password.',401);
