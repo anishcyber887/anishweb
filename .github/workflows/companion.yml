@@ -1,0 +1,22 @@
+name: Android companion
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/companion.yml', 'MainActivity.java', 'LocalLink.java', 'TvWire.java', 'AndroidManifest.xml', 'build-companion.sh', 'companion-release.mjs']
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: companion-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.repository == 'anishcyber887/anishweb' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash build-companion.sh
