@@ -80,7 +80,7 @@ const ControlUI=(()=>{
     pane.innerHTML=`<div class="control-title"><h2>Control</h2><button class="quiet" id="lockControl"><svg><use href="#lock"/></svg>Lock</button></div>
       <p class="lead">Use the same Wi-Fi network for both devices. Only connect to a device you own or have permission to control.</p>
       <div id="remotes" class="grid"></div>
-      <section class="download"><img width="50" height="50" alt="" src="anish-mark.svg"><div><h3>Android companion</h3><p>Install once on the controlling phone. For Phone Control, install it on both phones.</p><div id="release"></div></div></section>
+      <section class="download"><img width="50" height="50" alt="" src="anish-mark.svg"><div><h3>Android companion</h3><p>Install the latest APK on both phones for Phone Control, or just on the controlling phone for TV Control. Open Saved devices in the app to rename, reconnect to or forget a phone or TV.</p><div id="release"></div></div></section>
       <p class="control-note">The app asks for the Control PIN when opened. Phone sessions end when either person leaves the app. No screen recording or access to other apps’ files.</p>
       <a href="#admin">Owner settings &amp; private notes →</a>`;
     find('#lockControl').onclick=lock;
@@ -91,6 +91,13 @@ const ControlUI=(()=>{
       card.querySelector('small').textContent=tool.subtitle;card.querySelector('h3').textContent=tool.title;
       card.querySelector('p').textContent=tool.text;
       const open=card.querySelector('a');open.href='anishlab://control/'+tool.id;open.textContent='Open '+tool.title+' ↗';
+      if(tool.id==='phone'){
+        card.querySelector('p').textContent='On the other phone, tap Receive on this phone. Enter its IP, port and six-digit app code here in Anish Control. Approve only if both screens match.';
+        const help=document.createElement('details');
+        help.innerHTML='<summary>Which code and port?</summary><p>Use the six-digit code from Anish Control. Android Wireless debugging can stay off. The four-digit PIN unlocks Control.</p><p>To reconnect, open Saved devices on both phones. Choose Receive on the other phone and Reconnect on yours. Enter the current port and approve on the other phone. Choose Change IP address if needed.</p><p>Only media, volume and notes are shared while both apps stay open.</p>';
+        card.insertBefore(help,open);
+        open.textContent='Open Phone Control in app ↗';
+      }
       open.onclick=()=>{find('.control-note').textContent='If the app didn’t open, install the Android companion below and try again.'};
       find('#remotes').append(card);
     }

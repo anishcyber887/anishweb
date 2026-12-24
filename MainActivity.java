@@ -28,6 +28,7 @@ public final class MainActivity extends Activity {
     private LinearLayout box;
     private TextView status;
     private boolean visible;
+    private Runnable backAction;
     private final Runnable expiry=()->{until=0;end();if(visible)unlock();};
     protected void onCreate(Bundle state){
         super.onCreate(state);
@@ -40,7 +41,12 @@ public final class MainActivity extends Activity {
     protected void onResume(){super.onResume();visible=true;if(SystemClock.elapsedRealtime()<until)home();else unlock();}
     protected void onPause(){visible=false;end();super.onPause();}
     protected void onDestroy(){ui.removeCallbacksAndMessages(null);workers.shutdownNow();sender.shutdownNow();super.onDestroy();}
-    public void onBackPressed(){if(until>SystemClock.elapsedRealtime()&&link!=null)home();else finish();}
+    public void onBackPressed(){
+        if(until<=SystemClock.elapsedRealtime())finish();
+        else if(link!=null)closeSession();
+        else if(backAction!=null)backAction.run();
+        else finish();
+    }
     private void end(){
         generation++;
         LocalLink old=link;link=null;
@@ -58,6 +64,7 @@ public final class MainActivity extends Activity {
     }
     private TextView hint(String s){return label(s,16,MUTED,false);}
     private void page(String title,String desc){
+        backAction=null;
         ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(PAPER);scroll.setFitsSystemWindows(true);
         box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(22),dp(30),dp(22),dp(36));
         scroll.addView(box);setContentView(scroll);
@@ -83,7 +90,8 @@ public final class MainActivity extends Activity {
         params.setMargins(dp(3),dp(6),dp(3),dp(4));parent.addView(b,params);return b;
     }
     private Button action(String name,Runnable click){return button(box,name,true,click);}
-    private void cancel(){button(box,"Disconnect",false,this::home);}
+    private void closeSession(){if(link!=null&&link.isPhone())phone();else home();}
+    private void cancel(){button(box,"Disconnect",false,this::closeSession);}
     private void unlock(){
         page("Unlock Control","Enter the four-digit website PIN. Your connection is checked with Anish CyberLab.");
         EditText pin=field("Control PIN",InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_VARIATION_PASSWORD,4,"");
@@ -123,6 +131,7 @@ public final class MainActivity extends Activity {
         end();
         page("Control","Use devices on the same private Wi-Fi network. Keep this screen open while connected.");
         action("TV Control",this::tv);action("Phone Control",this::phone);
+        button(box,"Saved devices",false,()->savedDevices(this::home));
         button(box,"Lock",false,expiry);
     }
     private void post(int g,Runnable task){
@@ -137,7 +146,7 @@ public final class MainActivity extends Activity {
                     e instanceof javax.net.ssl.SSLException?"Couldn’t verify the connection. Check the device and pair again.":
                     e instanceof ConnectException?"Connection refused. Check the address and pairing mode.":
                     e.getClass()==IOException.class&&e.getMessage()!=null?e.getMessage():"The connection ended.";
-                post(g,()->{home();status.setText(why);});
+                post(g,()->{closeSession();status.setText(why);});
             }
         });
     }
@@ -145,9 +154,13 @@ public final class MainActivity extends Activity {
         end();link=connection;getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         page("Connecting","Keep this screen open.");cancel();return generation;
     }
-    private void tv(){
+    private void tv(){tv(saved.getString("lastTV",""));}
+    private void tv(String address){
         end();page("TV Control","Use a compatible Android TV with Remote Service. Choose Pair for a new TV and read its six-character code.");
-        EditText host=field("TV IP address",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI,15,saved.getString("lastTV",""));
+        backAction=this::home;
+        button(box,"Saved devices",false,()->savedDevices(this::tv));
+        if(saved.getString("tv."+address,null)!=null)label(nameOf("tv."+address),20,INK,true);
+        EditText host=field("TV IP address",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI,15,address);
         EditText port=field("Remote port",InputType.TYPE_CLASS_NUMBER,5,"6466");
         action("Connect",()->startTv(host.getText().toString(),port.getText().toString(),false));
         button(box,"Pair with TV",false,()->startTv(host.getText().toString(),port.getText().toString(),true));
@@ -175,12 +188,14 @@ public final class MainActivity extends Activity {
                 if(s==null)throw new IOException("Pairing expired.");
                 String id=conn.pair(s);conn.close();
                 if(g!=generation)return;
-                saved.edit().putString(key,id).putString("lastTV",host).apply();
+                SharedPreferences.Editor change=saved.edit().putString(key,id).putString("lastTV",host);
+                if(!id.equals(pin))change.remove(NAME+key);
+                change.apply();
                 post(g,()->startTv(host,port,false));
             }else{
                 conn.connect(host,6466,pin);
                 conn.television(()->post(g,()->{
-                    page("TV remote",host+"   ·   Connected");
+                    page("TV remote",nameOf(key)+"   ·   Connected");
                     keys(conn,true,new String[]{"Back","↑","Home"},new int[]{4,19,3});
                     keys(conn,true,new String[]{"←","OK","→"},new int[]{21,23,22});
                     keys(conn,true,new String[]{"Vol −","↓","Vol +"},new int[]{25,20,24});
@@ -203,14 +218,141 @@ public final class MainActivity extends Activity {
             }));
         }
     }
-    private void phone(){
-        end();page("Phone Control","For volume, playback and visible notes only. Both people must approve each connection. Leaving the app disconnects it.");
-        action("Receive on this phone",()->startPhone(true,"",""));
-        hint("To control another phone, enter the address shown when they select Receive.");
-        EditText host=field("Other phone’s Wi-Fi IP",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI,15,saved.getString("lastPhone",""));
-        EditText port=field("Current port",InputType.TYPE_CLASS_NUMBER,5,"");
-        action("Connect to phone",()->startPhone(false,host.getText().toString(),port.getText().toString()));
-        button(box,"Back",false,this::home);
+    // Names are local labels. Only a successful pairing can add a trusted
+    // identity. Sending and receiving are separate permissions for each phone.
+    private static final String REMOTE_ID="paired.remote",CONTROLLER_ID="paired.controller";
+    private static final String TX="sendTo.",RX="receiveFrom.",PHONE="phone.",NAME="nickname.";
+    private String nameOf(String key){
+        String fallback=key.startsWith("tv.")?"TV "+key.substring(3):"Phone "+key.substring(PHONE.length(),PHONE.length()+6);
+        return saved.getString(NAME+key,fallback);
+    }
+    private List<String> deviceKeys(){
+        Set<String> keys=new HashSet<>();
+        for(String k:saved.getAll().keySet()){
+            if(k.startsWith("tv."))keys.add(k);
+            else if(k.startsWith(TX)||k.startsWith(RX)){
+                String id=k.substring(k.indexOf('.')+1);
+                if(id.matches("[0-9A-F]{64}"))keys.add(PHONE+id);
+            }
+        }
+        List<String> result=new ArrayList<>(keys);
+        Collections.sort(result,(a,b)->nameOf(a).compareToIgnoreCase(nameOf(b)));
+        return result;
+    }
+    private void savedDevices(Runnable back){
+        end();
+        List<String> devices=deviceKeys();
+        page("Saved devices",devices.isEmpty()?"Pair a phone or TV to see it here.":"Choose a device or give it a name. Names stay on this phone.");
+        backAction=back;
+        for(String key:devices){
+            boolean isTv=key.startsWith("tv.");
+            String id=key.substring(key.indexOf('.')+1);
+            String to=isTv?null:saved.getString(TX+id,null);
+            String from=isTv?null:saved.getString(RX+id,null);
+            String role=isTv?"Android TV":to==null?"Controller":from==null?"Phone":"Phone and controller";
+            label(nameOf(key),21,INK,true);
+            hint(role+"  ·  "+(isTv?id:to!=null?to:from));
+            if(isTv)action("Open TV Control",()->tv(id));
+            if(to!=null)action("Reconnect",()->{
+                saved.edit().putString(REMOTE_ID,id).putString("lastPhone",to).apply();
+                phone(id,false);
+            });
+            if(from!=null)action("Receive",()->{
+                saved.edit().putString(CONTROLLER_ID,id).apply();
+                startPhone(true,"",0,id,null);
+            });
+            LinearLayout row=new LinearLayout(this);box.addView(row);
+            button(row,"Rename",false,()->renameDevice(key,back));
+            button(row,"Forget",false,()->forgetDevice(key,back));
+        }
+        button(box,"Pair a phone",false,()->phone(null,false));
+        button(box,"Pair a TV",false,()->tv(""));
+        button(box,"Back",false,back);
+    }
+    private void renameDevice(String key,Runnable back){
+        String old=nameOf(key);
+        page("Rename device","Choose a name that makes this device easy to recognize.");
+        backAction=()->savedDevices(back);
+        EditText name=field("Device name",InputType.TYPE_CLASS_TEXT,32,old);
+        action("Save name",()->{
+            String next=name.getText().toString().replaceAll("[\\p{Cc}\\p{Zl}\\p{Zp}\\u202A-\\u202E\\u2066-\\u2069]","").trim();
+            if(next.isEmpty()||next.matches("[\\p{Z}\\p{Cf}]*")){
+                status.setText("Enter a device name.");return;
+            }
+            for(String other:deviceKeys())if(!other.equals(key)&&nameOf(other).equalsIgnoreCase(next)){
+                status.setText("Another device has this name. Choose a different name.");return;
+            }
+            saved.edit().putString(NAME+key,next).apply();
+            savedDevices(back);
+            status.setText("Saved as "+next+".");
+        });
+        button(box,"Cancel",false,backAction);
+    }
+    private void forgetDevice(String key,Runnable back){
+        page("Forget device?","Remove "+nameOf(key)+" from this phone? You’ll need to pair again before reconnecting.");
+        backAction=()->savedDevices(back);
+        action("Forget device",()->{
+            SharedPreferences.Editor change=saved.edit().remove(NAME+key);
+            if(key.startsWith("tv.")){
+                change.remove(key);
+                if(key.equals("tv."+saved.getString("lastTV","")))change.remove("lastTV");
+            }else{
+                String id=key.substring(PHONE.length());
+                change.remove(TX+id).remove(RX+id);
+                if(id.equals(saved.getString(REMOTE_ID,null)))change.remove(REMOTE_ID).remove("lastPhone");
+                if(id.equals(saved.getString(CONTROLLER_ID,null)))change.remove(CONTROLLER_ID);
+            }
+            change.apply();savedDevices(back);
+        });
+        button(box,"Cancel",false,backAction);
+    }
+    private void phone(){phone(saved.getString(REMOTE_ID,null),false);}
+    private void phone(String peer,boolean editAddress){
+        end();
+        String controller=saved.getString(CONTROLLER_ID,null);
+        String previous=peer==null?null:saved.getString(TX+peer,null);
+        boolean reconnect=previous!=null;
+        boolean hasDefault=saved.getString(REMOTE_ID,null)!=null;
+        String address=reconnect?previous:hasDefault?"":saved.getString("lastPhone","");
+        page("Phone Control","Open Anish Control on both phones on the same Wi-Fi.");
+        backAction=editAddress?()->phone(peer,false):!reconnect&&hasDefault?this::phone:this::home;
+        button(box,"Saved devices",false,()->savedDevices(this::phone));
+        button(box,controller==null?"Receive on this phone":"Receive from saved controller",false,
+            ()->startPhone(true,"",0,controller,null));
+        if(controller!=null){
+            hint("Controller  ·  "+nameOf(PHONE+controller));
+            button(box,"Pair a new controller",false,()->startPhone(true,"",0,null,null));
+        }
+        label(reconnect?nameOf(PHONE+peer):"Pair a phone",22,INK,true);
+        if(reconnect)hint(address+"  ·  Enter the current port shown in Receive.");
+        else hint("Tap Receive on the other phone. Use its app code. Android Wireless debugging codes won’t work here.");
+        EditText host=reconnect&&!editAddress?null:field("Wi-Fi IP address",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI,15,address);
+        EditText port=field(reconnect?"Current port":"Port",InputType.TYPE_CLASS_NUMBER,5,"");
+        EditText code=reconnect?null:field("6-digit app pairing code",InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_VARIATION_PASSWORD,6,"");
+        if(code!=null){
+            code.setSaveEnabled(false);
+            code.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        }
+        action(reconnect?"Reconnect":"Pair and connect",()->{
+            String ip=host==null?address:host.getText().toString().trim();
+            String p=port.getText().toString().trim();
+            String digits=code==null?null:code.getText().toString();
+            try{LocalLink.lan(ip);}catch(Exception error){status.setText("Enter the private Wi-Fi address shown in Receive.");return;}
+            if(!p.matches("[0-9]{4,5}")||Integer.parseInt(p)<1024||Integer.parseInt(p)>65535){
+                status.setText("Enter the port shown in Receive.");return;
+            }
+            if(code!=null){
+                if(!digits.matches("[0-9]{6}")){status.setText("Enter the six digits shown by Anish Control.");return;}
+                code.setText("");
+            }
+            startPhone(false,ip,Integer.parseInt(p),reconnect?peer:null,digits);
+        });
+        if(reconnect){
+            if(!editAddress)button(box,"Change IP address",false,()->phone(peer,true));
+            button(box,"Pair another phone",false,()->phone(null,false));
+        }
+        hint("Only media, volume and notes are shared. Both phones must stay in the app.");
+        button(box,"Back",false,backAction);
     }
     private InetAddress wifi()throws Exception{
         ConnectivityManager cm=(ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
@@ -221,33 +363,56 @@ public final class MainActivity extends Activity {
         }
         throw new IOException("Connect to Wi-Fi with a private IPv4 address first.");
     }
-    private void startPhone(boolean receive,String host,String port){
+    private void startPhone(boolean receive,String host,int port,String savedId,String entered){
         LocalLink c=new LocalLink(false);int g=begin(c);
         work(workers,g,()->{
             InetAddress addr=wifi();
+            boolean paired=savedId!=null;
+            String digits=receive&&!paired?LocalLink.pairingCode():entered;
             if(receive){
-                int n=c.listen(addr);
-                post(g,()->{page("Receive","Enter this address on the controlling phone within 90 seconds.");
-                    label(addr.getHostAddress(),27,INK,true);label("Port "+n,22,ACCENT,true);cancel();});
+                int n=c.listen(addr,savedId);
+                post(g,()->{
+                    page(paired?"Receive from "+nameOf(PHONE+savedId):"Pair a controller",
+                        paired?"Enter this port on the saved controller within 90 seconds. Update the IP there if it changed.":
+                        "Enter these details in Anish Control on the other phone within 90 seconds.");
+                    hint("Wi-Fi IP address");label(addr.getHostAddress(),25,INK,true);
+                    hint(paired?"Current port":"Port");label(String.valueOf(n),28,ACCENT,true);
+                    if(!paired){
+                        hint("One-time pairing code");label(digits,36,INK,true);
+                        hint("Use this code once. Only share it with the person you want to pair with.");
+                    }
+                    cancel();
+                });
                 c.accept();
+            }else c.connect(host,port,savedId);
+            String check=c.beginPhone(receive,savedId);
+            if(paired&&!receive){
+                post(g,()->{page("Reconnect","Waiting for approval on "+nameOf(PHONE+savedId)+"…");cancel();});
             }else{
-                if(!port.matches("[0-9]{4,5}")||Integer.parseInt(port)<1024||Integer.parseInt(port)>65535)throw new IOException("Use the port shown by the receiving phone.");
-                c.connect(host,Integer.parseInt(port),null);
+                CountDownLatch yes=new CountDownLatch(1);
+                post(g,()->{
+                    if(paired)page("Allow reconnect?",nameOf(PHONE+savedId)+" wants to change volume, control playback and show notes in this app.");
+                    else{
+                        page("Compare both screens","Only approve if this check matches on both phones. This allows media, volume and notes in this app.");
+                        label(check,34,INK,true).setGravity(Gravity.CENTER);
+                    }
+                    Button b=action(paired?"Allow this session":"Matches · Approve",()->{});
+                    b.setOnClickListener(v->{b.setEnabled(false);status.setText("Waiting for the other phone…");yes.countDown();});
+                    button(box,"Decline",false,()->{end();yes.countDown();phone();});
+                });
+                if(!yes.await(60,TimeUnit.SECONDS))throw new IOException("Approval expired.");
             }
-            String code=c.code(receive);
-            CountDownLatch yes=new CountDownLatch(1);
-            post(g,()->{
-                page("Compare codes","Approve only if both screens show the same code. This permits media playback, volume and notes until either person leaves.");
-                label(code,36,INK,true).setGravity(Gravity.CENTER);
-                Button b=action("Codes match • Allow",()->{});
-                b.setOnClickListener(v->{b.setEnabled(false);status.setText("Waiting for the other phone…");yes.countDown();});cancel();
-            });
-            if(!yes.await(60,TimeUnit.SECONDS))throw new IOException("Approval expired.");
             if(generation!=g)return;
-            c.agree();if(generation!=g)return;
-            if(!receive)saved.edit().putString("lastPhone",host).apply();
+            String id=c.approvePhone(receive,paired,digits);
+            String address=c.peerAddress();
+            if(generation!=g)return;
             post(g,()->{
-                page(receive?"Receiving":"Phone remote","Connected   •   Leave this screen to disconnect.");
+                SharedPreferences.Editor change=saved.edit().putString(receive?CONTROLLER_ID:REMOTE_ID,id);
+                change.putString((receive?RX:TX)+id,address);
+                if(!receive)change.putString("lastPhone",address);
+                change.apply();
+                page(receive?"Receiving":"Phone remote",nameOf(PHONE+id)+"   ·   Connected. Leave this screen to disconnect.");
+                if(!paired)hint("Paired. You can rename this phone in Saved devices after disconnecting.");
                 if(receive){
                     hint("The other phone can change media volume, control playback and send a note here.");
                     status.setText("Waiting for a note");status.setTextSize(26);status.setGravity(Gravity.CENTER);
