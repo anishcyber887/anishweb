@@ -1,0 +1,6 @@
+#demoTab{margin-left:auto;color:var(--accent)}
+@media(max-width:640px){
+  #demoTab{flex-basis:100%;justify-content:center;margin:8px 0 12px;padding:10px;border:1px solid var(--line);background:var(--soft);border-radius:9px}
+  #demoTab svg{display:block}
+  .tool-switch{margin-bottom:18px}
+}

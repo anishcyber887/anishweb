@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Phone Control demo | Anish CyberLab</title>
+<meta name="description" content="Try a simulated CyberLab Controller and Companion session. Pair the phones, approve screen sharing and try volume controls without connecting a device.">
+<link rel="icon" href="anish-mark.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="cyberlab.css?v=4">
+<link rel="stylesheet" href="demo.css">
+<script defer src="demo.js"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20.7 14A9 9 0 1 1 10 3.3 7.5 7.5 0 0 0 20.7 14Z"/></symbol>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></symbol>
+<symbol id="wifi" viewBox="0 0 24 24"><path d="M2 8q10-9 20 0M5.5 12q6.5-6 13 0M9 16q3-3 6 0M12 20h.01"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+<symbol id="screen" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="3"/><path d="M8 21h8m-4-4v4m-4-11 3-3 3 3m-3-3v6"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+</svg>
+<header><div class="wrap bar">
+<a class="brand" href="./#home"><img class="mark" width="42" height="42" src="anish-mark.svg" alt="">Anish <span>CyberLab</span></a>
+<div class="controls"><a class="return" href="./#tools"><svg><use href="#arr"/></svg>Cyber Tools</a>
+<button class="square" id="theme" aria-label="Switch theme"><svg><use href="#moon"/></svg></button></div>
+</div></header>
+<main class="wrap" id="tour">
+<div class="intro-demo">
+  <div class="eyebrow"><i></i>Interactive product demo</div>
+  <h1>Phone Control</h1>
+  <p>Try two simulated Android phones. No install, PIN or device access needed.</p>
+</div>
+<div class="scene" id="scene">
+  <div class="phones">
+    <div class="phone controller"><div class="glass"><div class="os">9:41 <i></i><svg><use href="#wifi"/></svg></div>
+      <div class="role"><img alt="" src="anish-mark.svg">Controller</div><div id="left" class="display"></div></div></div>
+    <div class="bridge" aria-hidden="true"><div><svg><use href="#wifi"/></svg></div></div>
+    <div class="phone companion"><div class="glass"><div class="os">9:41 <i></i><svg><use href="#wifi"/></svg></div>
+      <div class="role"><img alt="" src="anish-mark.svg">Companion</div><div id="right" class="display"></div></div></div>
+  </div>
+</div>
+<div class="guide">
+  <div class="progress-row"><span id="step"></span><div id="dots" aria-label="Demo steps"></div></div>
+  <div aria-live="polite" aria-atomic="true"><h2 id="heading">Pair the phones</h2><p id="explain"></p></div>
+  <div class="stage-extra" id="extra"></div>
+  <div class="primary-row"><button id="advance" class="btn primary">Connect</button>
+  <button id="auto" class="quiet"><svg><use href="#play"/></svg>Play demo</button></div>
+  <div class="secondary-row"><button id="prev"><svg><use href="#arr"/></svg>Back</button><button id="restart"><svg><use href="#reset"/></svg>Restart</button></div>
+</div>
+<noscript>Enable JavaScript to try this simulated session.</noscript>
+</main>
+<footer><div class="wrap demo-foot"><span><svg><use href="#lock"/></svg>Locking either phone ends a session.</span>
+<a href="./#tools/control">Go to Control <svg><use href="#arr"/></svg></a></div></footer>
+</body></html>
