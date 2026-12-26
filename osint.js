@@ -25,6 +25,7 @@ This license applies to this file only. Linked projects have their own licenses.
 const CyberResearch=(()=>{
   const source='https://github.com/anishcyber887/anishweb/blob/main/osint.js';
   const labs=[
+    ['browserprint','shield','Browserprint','See what your browser reveals to websites and export a local JSON report.','/browserprint'],
     ['photo','photo','Photo metadata','Check camera details, dates and editing software in a JPEG.'],
     ['frames','video','Video frames','Review a video and save still images with timestamps.'],
     ['compare','compare','Text comparison','See what changed between two versions of a story or statement.']
@@ -43,9 +44,9 @@ const CyberResearch=(()=>{
   function directory(el){
     if(el.childElementCount)return;
     el.innerHTML=`<div class="research-title"><div><h2>Open-source intelligence</h2>
-      <p>Check public sources and media. These three tools run on your device.</p></div>
+      <p>Check browser privacy, inspect media and compare text. All four tools run on your device.</p></div>
       ${external(source,'View source')}</div>
-      <div class="research-cards">${labs.map(([id,symbol,name,desc])=>'<a class="card" href="#tools/osint/'+id+'"><div class="top">'+icon(symbol)+icon('out')+'</div><h3>'+name+'</h3><p>'+desc+'</p></a>').join('')}</div>
+      <div class="research-cards">${labs.map(([id,symbol,name,desc,url])=>'<a class="card" href="'+(url||'#tools/osint/'+id)+'"><div class="top">'+icon(symbol)+icon('out')+'</div><h3>'+name+'</h3><p>'+desc+'</p></a>').join('')}</div>
       <div class="catalog-heading"><div><h2>Open-source projects</h2><p>Explore six more tools on their official sites.</p></div>
       <label>${icon('lens')}<input type="search" aria-label="Search open-source projects" placeholder="Search projects" autocomplete="off"></label></div>
       <div class="filters" role="group" aria-label="Filter projects">${['All','Media','Archives','Data','Maps'].map(t=>'<button type="button" aria-pressed="'+(t==='All')+'">'+t+'</button>').join('')}</div>
@@ -142,6 +143,7 @@ const CyberResearch=(()=>{
   function open(id,box){
     const lab=labs.find(t=>t[0]===id);
     if(!lab){box.textContent='Tool unavailable.';return}
+    if(lab[4]){location.replace(lab[4]);return}
     const forms={
       photo:`<label>JPEG image (up to 20 MB)<input type="file" accept="image/jpeg,.jpg,.jpeg" required></label>
         <button class="btn primary">Inspect photo</button>`,

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Browserprint | Anish CyberLab</title>
+<link rel="icon" href="/anish-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/browserprint.css">
+<header><div class="brand"><img src="/anish-mark.svg" width="36" height="36" alt="Anish CyberLab">Browserprint</div><a class="back" href="/#tools/osint"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>OSINT tools</a></header>
+<main>
+<section class="hero">
+<div class="art" aria-hidden="true"><svg viewBox="0 0 400 320"><defs><linearGradient id="ink" x2=".8" y2="1"><stop stop-color="#68e7ff"/><stop offset="1" stop-color="#5969ff"/></linearGradient></defs><g transform="rotate(21 200 160)" stroke="url(#ink)" stroke-width="4.5" id="print"></g><path d="M64 83V58h25m222 0h25v25M64 237v25h25m222 0h25v-25" stroke="#a9c7ff" opacity=".65"/></svg></div>
+<div class="eyebrow">BROWSER DIAGNOSTICS</div>
+<div class="status">Local only</div>
+<h1>Your browser fingerprint</h1>
+<p>See what websites can learn from your browser. This page checks your settings locally without creating a tracking ID.</p>
+<div class="actions"><button id="refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 7m2-14v7h-7"/></svg>Run again</button><button id="save"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Export JSON</button></div>
+<div id="notice" role="status"></div>
+</section>
+<div class="bar"><h2>Browser signals <small id="count" aria-live="polite"></small></h2><label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="filter" aria-label="Filter signals" placeholder="Filter signals…" type="search"></label></div>
+<noscript>Enable JavaScript to see your browser signals.</noscript>
+<section id="grid"></section>
+<details><summary>How should I interpret these results?</summary><p>A browser fingerprint is a combination of details that can help distinguish one browser from others. Some browsers round, hide or change these values to reduce tracking. “Unavailable” means this page could not read a value. It does not prove a feature is disabled.</p><p>This page takes a snapshot. Run it again after resizing your window or changing settings. It does not measure uniqueness, read cookies, request permissions or send results to a server. Your hosting provider may still record ordinary page requests. The JSON export includes all signals, even when filtered. Review it before sharing.</p></details>
+</main>
+<script defer src="/browserprint.js"></script>
+</html>
